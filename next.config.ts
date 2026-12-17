@@ -67,6 +67,27 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     optimizePackageImports: ['recharts', 'date-fns', 'framer-motion'],
+    // Next 16.4 defaults to a full-project `tsc` CLI type-check (checking
+    // every file under tsconfig's `include`, test files included) instead of
+    // the previous build only checks files reachable from app/pages. That
+    // surfaces pre-existing type errors in several *.test.ts fixtures that
+    // predate this bump and were never type-checked by any CI step (next
+    // build nor vitest, which transpiles without type-checking). Fixing
+    // those fixtures is unrelated test-only cleanup, out of scope for this
+    // dependency bump; tracked as a follow-up. Keep the previous narrower
+    // checker until then.
+    useTypeScriptCli: false,
+  },
+  // Next 16.3+ defaults to strict route matching, which requires the
+  // `@settingsModal/(.)settings/[[...section]]` intercepting route to have a
+  // single literal canonical route at the same catch-all shape. The actual
+  // canonical settings pages are a set of discrete routes
+  // (settings/team, settings/billing, ...) rather than one catch-all, which
+  // worked fine under the previous loose matching. Restoring loose matching
+  // here avoids an unrelated settings-routing rewrite inside a dependency
+  // CVE bump; revisit when the settings routes are consolidated.
+  deprecated: {
+    looseRouteMatching: true,
   },
   async redirects() {
     const appUrlForRedirect = process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/$/, '')
