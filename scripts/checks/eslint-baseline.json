@@ -1,4 +1,7 @@
 {
-  "totalErrors": 0,
-  "perRule": {}
+  "totalErrors": 11,
+  "perRule": {
+    "react-hooks/immutability": 6,
+    "react-hooks/refs": 5
+  }
 }
