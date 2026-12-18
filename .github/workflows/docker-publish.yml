@@ -47,9 +47,6 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
             type=semver,pattern={{major}}
 
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v4
-
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
@@ -58,7 +55,13 @@ jobs:
         uses: docker/build-push-action@v7
         with:
           context: .
-          platforms: linux/amd64,linux/arm64
+          # amd64 only: QEMU-emulated `npm ci` on linux/arm64 compiles sharp's
+          # native libvips bindings from source and hangs past the 6h job
+          # timeout (confirmed via a cancelled run: amd64 finished in minutes,
+          # arm64 never got past `npm ci`). No deployed target needs arm64 -
+          # STOLAB's goat-stolab-06 (the only node this image runs on) is
+          # amd64. Revisit with a native arm64 runner if that changes.
+          platforms: linux/amd64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
