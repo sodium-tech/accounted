@@ -15,7 +15,7 @@ env:
 
 jobs:
   build-and-push:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.SODIUM_CI_RUNNER || 'goat-runners' }}
     permissions:
       contents: read
       packages: write
